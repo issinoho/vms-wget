@@ -1,3 +1,4 @@
 # VMS-only sources compiled into WGET.EXE (paths relative to the tree root).
 vms/vms_crtl_init.c
 vms/vms.c
+vms/vms_name.c

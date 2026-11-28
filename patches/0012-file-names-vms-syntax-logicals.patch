@@ -1,0 +1,30 @@
+Subject: src/url.c: local names in VMS syntax or via logical names
+
+A name whose first component is in VMS syntax or is a logical name leads out
+of the working directory on OpenVMS, although it is neither absolute nor has
+"..".  Put "./" in front (vms/vms_name.c), so that the C RTL takes it as an ordinary name.
+A name from a URL, a Content-Disposition header or an FTP listing is the server's
+choice.  Not with -P, where the name starts with the user's directory.
+
+--- a/src/url.c	2026-11-28 22:41:32.974918227 +0000
++++ b/src/url.c	2026-11-28 22:41:32.975175393 +0000
+@@ -1848,6 +1848,19 @@
+ 
+   fname = fnres.base;
+ 
++#ifdef __VMS
++  if (!opt.dir_prefix || !*opt.dir_prefix)
++    {
++      extern char *vms_literal_name (char const *); /* vms/vms_name.c */
++      char *literal = vms_literal_name (fname);
++      if (literal)
++        {
++          xfree (fname);
++          fname = literal;
++        }
++    }
++#endif
++
+   /* Make a final check that the path length is acceptable? */
+   /* TODO: check fnres.base for path length problem */
+ 

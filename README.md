@@ -36,19 +36,23 @@ node, and MMS builds the result.
 
 ## Status
 
-**Released: [v1.25.0-vms4](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms4)** for
+> **Security:** use v1.25.0-vms5 or later for servers you do not trust. Earlier kits (v1.25.0-vms4 and before) could be made to write
+> outside the current directory on OpenVMS, through a name in VMS syntax or one whose first
+> part is a logical name. **The IA64 kit (v1.25.0-vms2) has no fix yet** (its build node is unavailable).
+
+**Released: [v1.25.0-vms5](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms5)** for
 x86-64 and Alpha: the same wget source, rebuilt with zlib 1.4 and Mozilla's root store as of
 5 November 2026. IA64 stays on [v1.25.0-vms2](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms2)
 for now (its build node is unavailable).
 
 | | IA64 (OpenVMS V8.4-2L3, VSI C 7.4) | x86-64 (OpenVMS E9.2-4, VSI C 7.7) | Alpha (OpenVMS V8.4-2L2, VSI C 7.4) |
 |---|---|---|---|
-| Newest kit | vms2 (zlib 1.3.2) | **vms4** (zlib 1.4) | **vms4** (zlib 1.4) |
+| Newest kit | vms2 (zlib 1.3.2) | **vms5** (zlib 1.4) | **vms5** (zlib 1.4) |
 | Builds (one shared, IA64-derived `config.h`; checked by a probe on the Alpha, see `overlay/vms/config/vms-manual.site`) | yes | yes | yes |
-| Smoke test (HTTP, HTTPS with the kit's CA bundle alone and without one, an expired certificate rejected, gzip, `-O -`, PCRE2, error status, download over an older fixed-record version) | 9/9 (vms2) | 10/10 | 10/10 |
+| Smoke test (HTTP, HTTPS with the kit's CA bundle alone and without one, an expired certificate rejected, gzip, `-O -`, PCRE2, error status, names that try to leave the directory, download over an older fixed-record version) | 9/9 (vms2) | 13/13 | 13/13 |
 | Kit install (version, HTTPS with the kit's bundle, Stream_LF output, error severity), remove | clean (vms2) | clean | clean |
 | Batch job (download; a failure trips `ON ERROR`) | yes | yes (TRADITIONAL parse style) | batch only |
-| PCSI kit | [v1.25.0-vms2](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms2): `ISSINOHO-I64VMS-WGET-V0125-0E2-1.PCSI` | [v1.25.0-vms4](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms4): `ISSINOHO-X86VMS-WGET-V0125-0E4-1.PCSI` | [v1.25.0-vms4](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms4): `ISSINOHO-AXPVMS-WGET-V0125-0E4-1.PCSI` |
+| PCSI kit | [v1.25.0-vms2](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms2): `ISSINOHO-I64VMS-WGET-V0125-0E2-1.PCSI` | [v1.25.0-vms5](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms5): `ISSINOHO-X86VMS-WGET-V0125-0E5-1.PCSI` | [v1.25.0-vms5](https://github.com/issinoho/vms-wget/releases/tag/v1.25.0-vms5): `ISSINOHO-AXPVMS-WGET-V0125-0E5-1.PCSI` |
 
 Not in this build: IDN (internationalised domain names), the public suffix list, metalink,
 c-ares, extended attributes and `--use-askpass`.
@@ -61,7 +65,7 @@ against the release's `SHA256SUMS`. A kit downloaded through a non-VMS system lo
 record format, so restore that first, then install it:
 
 ```
-$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-WGET-V0125-0E4-1.PCSI
+$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-WGET-V0125-0E5-1.PCSI
 $ PRODUCT INSTALL WGET /PRODUCER=ISSINOHO /SOURCE=dev:[dir]
 $ @WGET$ROOT:[000000]WGET$SETUP.COM
 ```
@@ -108,6 +112,7 @@ boot). `PRODUCT REMOVE WGET` removes it and deassigns `WGET$ROOT`. The kit's ver
 | 0009 | `src/url.c`: on VMS, report an unsupported file-name encoding conversion only with `-d` (the C RTL has no `iconv` converters unless the internationalisation kit is installed). |
 | 0010 | `src/init.c`: join a Unix-style `$HOME` with a slash, so the user's `.wgetrc` and the HSTS database `.wget-hsts` are in the login directory, not one level up. |
 | 0011 | `src/http.c`, `main.c`, `ftp.c`, `utils.c`: give every file wget writes its attributes explicitly (Stream_LF, no maximum record size). When the file already exists, the C RTL otherwise gives the new version the old one's: a download over a file with fixed 8192-byte records was padded to whole records or failed with `RMS-F-MRS`. |
+| 0012 | `src/url.c`: a local name in VMS syntax or starting with a logical name led out of the directory; `./` in front (`vms/vms_name.c`). |
 
 Wget's sources keep VMS code from an earlier port whose support files are no longer
 distributed; `vms/vms.c` and `vms/vms.h` supply that interface (RMS access callback, ODS-2

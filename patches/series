@@ -10,3 +10,4 @@
 0009-url-iconv-notice-vms.patch
 0010-init-unix-home-join-vms.patch
 0011-vms-output-file-attributes.patch
+0012-file-names-vms-syntax-logicals.patch

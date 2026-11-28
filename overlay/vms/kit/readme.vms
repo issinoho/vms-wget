@@ -74,3 +74,10 @@ Downloads are written as Stream_LF files.  An existing file is not
 overwritten or renamed file.1: wget writes a new version of it.  On ODS-2
 disks, names from URLs are changed to valid ODS-2 names; on ODS-5 they are
 kept.
+
+Names from outside
+------------------
+A name that comes from a URL or a server and whose first part is in VMS syntax
+([-]x, DEV:x) or is a logical name (x/y where X is a logical name) would
+lead out of the current directory.  Such a name gets "./" in front, so it
+gives an ordinary file there.  A name given with -O is used as it is.
